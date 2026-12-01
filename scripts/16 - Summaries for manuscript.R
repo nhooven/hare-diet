@@ -4,7 +4,7 @@
 # EMAIL: nathan.d.hooven@gmail.com
 # BEGAN: 08 Oct 2026
 # COMPLETED: 08 Oct 2026
-# LAST MODIFIED: 20 Oct 2026
+# LAST MODIFIED: 01 Dec 2026
 # R VERSION: 4.5.2
 
 # ______________________________________________________________________________
@@ -86,13 +86,31 @@ asvs <- read.csv("data_raw/asvs.csv")
 taxa <- read.csv("data_cleaned/all_taxa.csv")
 
 length(unique(paste0(asvs$ASV, asvs$batchID)))  # total ASVs = 385
-length(unique(taxa$ASV.unq))                  # retained ASVs = 333
+length(unique(taxa$ASV.unq))                    # retained ASVs = 333
 
 # total unknown ASVs
-nrow(taxa |> filter(final.taxon == "unknown"))  # total = 60
+nrow(taxa |> filter(final.taxon == "unknown" |
+                    is.na(final.taxon) == T))  # total = 80
 
-# meaning that we assigned 333 - 40 to at least a family
-(333 - 60) / 333
+333 - 80   # 253
+
+# meaning that we assigned 333 - 80 to at least a family
+(333 - 80) / 333
+
+# proportion of reads for identified (253) vs unidentifed (80) ASVs
+reads.by.id <- reads |>
+  
+  mutate(id.or.not = ifelse(final.taxon == "unknown" | is.na(final.taxon) == T,
+                            "unidentifed",
+                            "identified")) |>
+     
+     group_by(id.or.not) |>
+     
+     summarize(total.reads = sum(reads))
+
+reads.by.id
+
+reads.by.id$total.reads / sum(reads.by.id$total.reads)
 
 # ______________________________________________________________________________
 # 5. Diet items ----
